@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card stack narrow">
+{{ ui.heading("Welcome back") }}
+{% if failed %}<p class="notice tone-pink">Wrong username or password.</p>{% endif %}
+{% call ui.post_form() %}
+{% call ui.field("Username") %}<input class="input" name="username" autocapitalize="none" autocomplete="username" required>{% endcall %}
+{% call ui.field("Password") %}<input class="input" name="password" type="password" autocomplete="current-password" required>{% endcall %}
+<button class="button">Log in</button>
+{% endcall %}
+</div>
+{% endblock %}

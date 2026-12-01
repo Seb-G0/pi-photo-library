@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+{{ ui.heading("My photos") }}
+{% call ui.post_form(layout="") %}
+<div class="toolbar toolbar--sticky cluster">
+<input class="input input--inline" name="album" list="albums" placeholder="Album name" aria-label="Album name" autocapitalize="none" required>
+<datalist id="albums">{% for tag in tags %}<option value="{{ tag.name }}">{% endfor %}</datalist>
+<button class="button tone-pink">Add selected to album</button>
+</div>
+{{ ui.photo_grid(photos, page, has_next, true) }}
+{% endcall %}
+{% endblock %}

@@ -1,0 +1,50 @@
+{% macro flower(modifier="") %}<span class="flower {{ modifier }}" aria-hidden="true"></span>{% endmacro %}
+
+{% macro garden() %}<div class="garden" aria-hidden="true"></div>{% endmacro %}
+
+{% macro heading(title) %}<h1 class="heading">{{ flower() }}{{ title }}</h1>{% endmacro %}
+
+{% macro empty(message) %}<p class="empty">{{ flower() }}{{ message }}</p>{% endmacro %}
+
+{% macro field(label) %}<label class="field">{{ label }}{{ caller() }}</label>{% endmacro %}
+
+{% macro post_form(action="", layout="stack", confirm="") %}
+<form class="{{ layout }}" method="post" action="{{ action }}"{% if confirm %} onsubmit="return confirm('{{ confirm }}')"{% endif %}>
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+{{ caller() }}
+</form>
+{% endmacro %}
+
+{% macro post_button(action, label, style="", confirm="") %}
+{% call post_form(action, "", confirm) %}<button class="button {{ style }}">{{ label }}</button>{% endcall %}
+{% endmacro %}
+
+{% macro select(name, label, blank="") %}
+<select class="input input--inline" name="{{ name }}" aria-label="{{ label }}" onchange="this.form.submit()">
+{% if blank %}<option value="">{{ blank }}</option>{% endif %}
+{{ caller() }}
+</select>
+{% endmacro %}
+
+{% macro option(value, label, current) %}<option value="{{ value }}"{{ " selected" if value == current }}>{{ label }}</option>{% endmacro %}
+
+{% macro preview(photo, size) %}
+{% if photo.has_preview %}<img src="{{ url_for('media.' ~ size, photo_id=photo.id) }}" alt="{{ photo.original_filename }}" loading="lazy">{% else %}{{ empty("RAW — no preview") }}{% endif %}
+{% endmacro %}
+
+{% macro photo_grid(photos, page, has_next, selectable=false) %}
+{% if photos %}
+<div class="grid">
+{% for photo in photos %}
+{% if selectable %}
+<label class="tile"><input class="tile__check" type="checkbox" name="photo_ids" value="{{ photo.id }}">{{ preview(photo, "thumb") }}</label>
+{% else %}
+<a class="tile" href="{{ url_for('photos.photo', photo_id=photo.id) }}">{{ preview(photo, "thumb") }}</a>
+{% endif %}
+{% endfor %}
+</div>
+{% else %}
+{{ empty("No photos yet.") }}
+{% endif %}
+{% if has_next %}<a class="more cluster" href="{{ url_with(page=page + 1) }}">{{ flower("spinner") }}Loading more</a>{% endif %}
+{% endmacro %}

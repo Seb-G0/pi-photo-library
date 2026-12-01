@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<form class="toolbar cluster" method="get">
+{% call ui.select("user", "Person", "Everyone") %}{% for user in users %}{{ ui.option(user.username, user.display_name, request.args.get("user")) }}{% endfor %}{% endcall %}
+{% call ui.select("tag", "Album", "All albums") %}{% for tag in tags %}{{ ui.option(tag.name, tag.name ~ " · " ~ tag.count, request.args.get("tag")) }}{% endfor %}{% endcall %}
+{% call ui.select("sort", "Sort") %}{% for value, label in (("new", "Newest"), ("old", "Oldest"), ("user", "By person")) %}{{ ui.option(value, label, request.args.get("sort", "new")) }}{% endfor %}{% endcall %}
+</form>
+{{ ui.photo_grid(photos, page, has_next) }}
+{% endblock %}

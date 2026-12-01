@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="photo-layout">
+<div class="photo-frame">
+{{ ui.preview(photo, "display") }}
+</div>
+<aside class="card stack">
+<a class="person" href="{{ url_for('photos.stream', user=photo.username) }}">
+{% if photo.has_avatar %}<img class="avatar" src="{{ url_for('media.avatar', user_id=photo.uploader_id) }}" alt="">{% else %}<span class="avatar">{{ ui.flower() }}</span>{% endif %}
+{{ photo.display_name }}
+</a>
+{% if photo.description %}<p class="description">{{ photo.description }}</p>{% endif %}
+{% set tags = photo.tags %}
+{% if tags %}<div class="cluster">{% for tag in tags %}<a class="chip tone-blue" href="{{ url_for('photos.stream', tag=tag) }}">{{ tag }}</a>{% endfor %}</div>{% endif %}
+<dl class="meta">
+<dt>Taken</dt><dd>{{ photo.taken_at or "Unknown" }}</dd>
+<dt>Uploaded</dt><dd>{{ photo.uploaded_at }}</dd>
+<dt>File</dt><dd>{{ photo.original_ext[1:] | upper }} · {{ "%.1f" | format(photo.size_bytes / 1048576) }} MB</dd>
+</dl>
+<a class="button tone-pink" href="{{ url_for('media.original', photo_id=photo.id) }}">Download original</a>
+{% if photo.editable_by(current_user) %}
+{% call ui.post_form(url_for('photos.edit', photo_id=photo.id)) %}
+{% call ui.field("Description") %}<textarea class="input" name="description">{{ photo.description }}</textarea>{% endcall %}
+{% call ui.field("Albums (comma separated)") %}<input class="input" name="tags" value="{{ tags | join(', ') }}">{% endcall %}
+<button class="button">Save</button>
+{% endcall %}
+{% endif %}
+{% if photo.deletable_by(current_user) %}
+{{ ui.post_button(url_for('photos.delete', photo_id=photo.id), "Delete photo", "button--soft tone-pink", "Delete this photo?") }}
+{% endif %}
+</aside>
+</div>
+{% endblock %}
